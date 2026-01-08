@@ -10,8 +10,8 @@
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Advanced Text Editor with Linked Lists</name>
-    <description>Skillable lab for implementing a text editor using doubly linked lists and circular linked lists</description>
+    <name>Linked Lists Lab - Text Editor & Playlist Manager</name>
+    <description>Skillable labs for implementing linked lists: Text Editor (async) and Playlist Manager (workshop)</description>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>
