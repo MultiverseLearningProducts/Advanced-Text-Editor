@@ -1,88 +1,116 @@
-# Unit 1: Advanced Text Editor with Linked Lists
+# Unit 1 Workshop: Playlist Manager with Linked Lists
 
 ## Overview
-This Skillable lab activity requires you to implement an advanced text editor that uses linked lists to manage text lines, cursor movement, and undo/redo functionality.
+This Skillable lab activity requires you to implement a music playlist manager that uses linked lists to manage songs, navigate through playlists, and support advanced features like shuffle and repeat modes. This activity builds on the linked list concepts you learned in the async unit's text editor solution.
 
 ## Learning Objectives
-- Implement a doubly linked list for text lines with bidirectional navigation
-- Create a circular linked list for undo/redo history management
-- Apply optimization techniques (size tracking, tail pointers)
-- Handle complex edge cases in linked list operations
+- Implement a doubly linked list for playlist navigation (building on text editor patterns)
+- Create circular connections for repeat functionality (extending undo/redo concepts)
+- Apply advanced linked list operations (shuffle, merge, cycle detection)
+- Adapt linked list patterns from one use case to another
 
 ## Context
-You're building an advanced text editor that needs to support:
-- Cursor movement (forward/backward through text lines)
-- Undo/redo functionality with circular history
-- Efficient text manipulation operations
+You're building a music playlist manager that needs to support:
+- Song navigation (forward/backward through songs)
+- Repeat functionality (NONE, ONE, ALL modes)
+- Advanced operations (shuffle, merge, cycle detection)
+- Multiple playlist management
 
 The system requires:
-- A doubly linked list for text lines with bidirectional navigation
-- A circular linked list for undo/redo history management
+- A doubly linked list for songs with bidirectional navigation (similar to text editor's text lines)
+- Circular connections for repeat ALL mode (similar to text editor's circular history)
 - Optimization for performance
 - Handling of complex edge cases
 
 ## Project Structure
 ```
-src/main/java/com/jse/texteditor/
-├── TextLineNode.java      # Node class for doubly linked list
-├── TextEditor.java         # Main editor class
-├── HistoryNode.java        # Node class for circular history list
-└── EditorState.java       # State class for undo/redo
+src/main/java/com/jse/playlist/
+├── Song.java              # Song data class
+├── SongNode.java          # Node class for doubly linked list (similar to TextLineNode)
+├── RepeatMode.java        # Enum for repeat modes
+├── Playlist.java          # Main playlist class (similar to TextEditor)
+└── PlaylistManager.java  # Manages multiple playlists
 
-src/test/java/com/jse/texteditor/
-└── TextEditorTest.java    # Test cases
+src/test/java/com/jse/playlist/
+├── PlaylistTest.java           # Test cases for Playlist
+└── PlaylistManagerTest.java    # Test cases for PlaylistManager
 ```
 
 ## Requirements
 
-### 1. TextLineNode Class
-- `String text` - The text content of the line
-- `TextLineNode next` - Reference to next node
-- `TextLineNode previous` - Reference to previous node
-- Constructor to initialize with text
+### 1. Song and SongNode Classes
+- `Song` - Represents a song with title, artist, and duration
+- `SongNode` - Node class with song data, next, and previous references (similar to TextLineNode)
 
-### 2. TextEditor Class
-- Use doubly linked list to store text lines
-- Maintain head, tail, and current cursor position
+### 2. Playlist Class
+- Use doubly linked list to store songs (similar to text editor's text lines)
+- Maintain head, tail, and current song pointer (similar to cursor)
 - Implement the following methods:
-  - `insertLine(String text)` - Insert a new line at cursor position
-  - `deleteLine()` - Delete line at cursor position
-  - `moveCursorForward()` - Move cursor to next line
-  - `moveCursorBackward()` - Move cursor to previous line
-  - `getCurrentLine()` - Get text at cursor position
-  - `getLineCount()` - Get total number of lines (O(1) using size tracking)
-  - `getAllLines()` - Get all lines as a list
+  - `addSong(Song song)` - Add song to end of playlist
+  - `addSongAt(Song song, int index)` - Add song at specific position
+  - `removeSong(String title)` - Remove song by title
+  - `removeCurrentSong()` - Remove current song
+  - `nextSong()` - Move to next song (handles repeat modes)
+  - `previousSong()` - Move to previous song
+  - `getCurrentSong()` - Get current song
+  - `getAllSongs()` - Get all songs as a list
+  - `getSongCount()` - Get total number of songs (O(1) using size tracking)
+  - `getTotalDuration()` - Get total duration of all songs
 
-### 3. History Management (Circular Linked List)
-- Implement circular linked list for undo/redo history
-- Each HistoryNode stores an EditorState snapshot
+### 3. Repeat Functionality (Circular Linked Lists)
+- Implement circular connections for repeat ALL mode (similar to circular history)
+- Handle three repeat modes:
+  - `NONE` - Play once, stop at end
+  - `ONE` - Repeat current song
+  - `ALL` - Repeat entire playlist (circular)
 - Implement:
-  - `undo()` - Restore previous editor state
-  - `redo()` - Restore next editor state (if available)
-  - `saveState()` - Save current state to history
+  - `setRepeatMode(RepeatMode mode)` - Set repeat mode
+  - `updateCircularConnections()` - Update circular connections based on mode
 
-### 4. Optimization Features
-- Size tracking for O(1) line count operations
-- Tail pointer maintenance for efficient append operations
-- Efficient cursor movement using bidirectional traversal
+### 4. Advanced Operations
+- `shuffle()` - Randomly reorder songs
+- `mergePlaylist(Playlist other)` - Merge another playlist into this one
+- `hasCycle()` - Detect cycles using Floyd's algorithm
+- `findSong(String title)` - Find song by title
 
-### 5. Edge Cases to Handle
-- Empty document (no lines)
-- Single line document
-- Cursor at boundaries (beginning/end)
-- History overflow (circular wrap)
+### 5. PlaylistManager Class
+- Manage multiple playlists
+- Implement:
+  - `createPlaylist(String name)` - Create new playlist
+  - `getPlaylist(String name)` - Get playlist by name
+  - `deletePlaylist(String name)` - Delete playlist
+  - `setCurrentPlaylist(String name)` - Set active playlist
+  - `getAllPlaylistNames()` - Get all playlist names
+  - `renamePlaylist(String oldName, String newName)` - Rename playlist
+
+### 6. Edge Cases to Handle
+- Empty playlist
+- Single song playlist
+- Current song at boundaries (beginning/end)
+- Repeat mode transitions
 - Null references
 
 ## Implementation Steps
 
-1. **Design the data structures** - Plan TextLineNode, HistoryNode, and TextEditor classes
-2. **Implement doubly linked list** - Create TextLineNode and basic TextEditor structure
-3. **Implement cursor movement** - Add bidirectional traversal methods
-4. **Implement circular history** - Create HistoryNode and circular list structure
-5. **Implement undo/redo** - Add state management and navigation
-6. **Add optimizations** - Implement size tracking and tail pointers
-7. **Handle edge cases** - Test and fix boundary conditions
-8. **Test and debug** - Run test cases and optimize performance
+1. **Design the data structures** - Plan SongNode and Playlist classes (reference text editor solution)
+2. **Implement doubly linked list** - Create SongNode and basic Playlist structure
+3. **Implement song navigation** - Add bidirectional traversal methods (similar to cursor movement)
+4. **Implement circular connections** - Create circular links for repeat ALL mode (similar to circular history)
+5. **Implement repeat modes** - Add NONE, ONE, ALL mode handling
+6. **Add advanced operations** - Implement shuffle, merge, cycle detection
+7. **Implement PlaylistManager** - Create multi-playlist management
+8. **Handle edge cases** - Test and fix boundary conditions
+9. **Test and debug** - Run test cases and optimize performance
+
+## Building on the Text Editor Solution
+
+This activity builds on the text editor solution from the async unit. Key pattern adaptations:
+- **TextLineNode → SongNode**: Similar node structure with data, next, previous
+- **TextEditor → Playlist**: Similar doubly linked list structure
+- **Cursor movement → Song navigation**: Similar bidirectional traversal
+- **Circular history → Repeat functionality**: Similar circular list concepts
+
+Reference the `solution` branch to see how these patterns were implemented in the text editor.
 
 ## Testing
 Run the provided test cases:
@@ -91,7 +119,13 @@ mvn test
 ```
 
 ## Resources
-- Starter code framework provided
+- Starter code framework provided (this branch)
+- Solution branch for reference (text editor implementation)
 - Test cases for validation
 - Performance benchmarks included
 
+## Branches
+- `main` - Starter code for async unit (Text Editor)
+- `solution` - Complete solution for async unit (Text Editor)
+- `workshop` - Starter code for workshop (Playlist Manager) - **You are here**
+- `workshop-solution` - Complete solution for workshop (Playlist Manager)
