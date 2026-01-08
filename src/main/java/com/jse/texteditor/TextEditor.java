@@ -37,15 +37,42 @@ public class TextEditor {
      * @param text The text content for the new line
      */
     public void insertLine(String text) {
-        // TODO: Implement insertion logic
-        // 1. Create a new TextLineNode with the given text
-        // 2. Handle empty list case (set head, tail, cursor)
-        // 3. Handle insertion at beginning (before head)
-        // 4. Handle insertion at end (after tail)
-        // 5. Handle insertion in middle (at cursor position)
-        // 6. Update cursor to point to the new node
-        // 7. Update lineCount
-        // 8. Save state to history
+        TextLineNode newNode = new TextLineNode(text);
+        
+        if (head == null) {
+            // Empty list case
+            head = newNode;
+            tail = newNode;
+            cursor = newNode;
+            lineCount = 1;
+        } else if (cursor == null) {
+            // Cursor is null, insert at end
+            tail.setNext(newNode);
+            newNode.setPrevious(tail);
+            tail = newNode;
+            cursor = newNode;
+            lineCount++;
+        } else if (cursor == head) {
+            // Insert before head
+            newNode.setNext(head);
+            head.setPrevious(newNode);
+            head = newNode;
+            cursor = newNode;
+            lineCount++;
+        } else {
+            // Insert at cursor position (before cursor)
+            TextLineNode prev = cursor.getPrevious();
+            newNode.setNext(cursor);
+            newNode.setPrevious(prev);
+            cursor.setPrevious(newNode);
+            if (prev != null) {
+                prev.setNext(newNode);
+            }
+            cursor = newNode;
+            lineCount++;
+        }
+        
+        saveState();
     }
     
     /**
@@ -53,15 +80,39 @@ public class TextEditor {
      * Moves cursor to the next line if available, otherwise to previous line.
      */
     public void deleteLine() {
-        // TODO: Implement deletion logic
-        // 1. Handle empty list case
-        // 2. Handle single node case (clear everything)
-        // 3. Handle deletion at head
-        // 4. Handle deletion at tail
-        // 5. Handle deletion in middle
-        // 6. Update cursor position appropriately
-        // 7. Update lineCount
-        // 8. Save state to history
+        if (cursor == null || head == null) {
+            return; // Nothing to delete
+        }
+        
+        if (lineCount == 1) {
+            // Single node case
+            head = null;
+            tail = null;
+            cursor = null;
+            lineCount = 0;
+        } else if (cursor == head) {
+            // Delete head
+            head = head.getNext();
+            head.setPrevious(null);
+            cursor = head;
+            lineCount--;
+        } else if (cursor == tail) {
+            // Delete tail
+            tail = tail.getPrevious();
+            tail.setNext(null);
+            cursor = tail;
+            lineCount--;
+        } else {
+            // Delete in middle
+            TextLineNode prev = cursor.getPrevious();
+            TextLineNode next = cursor.getNext();
+            prev.setNext(next);
+            next.setPrevious(prev);
+            cursor = next; // Move cursor to next node
+            lineCount--;
+        }
+        
+        saveState();
     }
     
     /**
@@ -71,11 +122,11 @@ public class TextEditor {
      * @return true if cursor was moved, false if already at end
      */
     public boolean moveCursorForward() {
-        // TODO: Implement forward movement
-        // 1. Check if cursor is null or at tail
-        // 2. Move cursor to next node
-        // 3. Return true if moved, false otherwise
-        return false;
+        if (cursor == null || cursor.getNext() == null) {
+            return false;
+        }
+        cursor = cursor.getNext();
+        return true;
     }
     
     /**
@@ -85,11 +136,11 @@ public class TextEditor {
      * @return true if cursor was moved, false if already at beginning
      */
     public boolean moveCursorBackward() {
-        // TODO: Implement backward movement
-        // 1. Check if cursor is null or at head
-        // 2. Move cursor to previous node
-        // 3. Return true if moved, false otherwise
-        return false;
+        if (cursor == null || cursor.getPrevious() == null) {
+            return false;
+        }
+        cursor = cursor.getPrevious();
+        return true;
     }
     
     /**
@@ -98,9 +149,10 @@ public class TextEditor {
      * @return The text at cursor, or null if editor is empty
      */
     public String getCurrentLine() {
-        // TODO: Implement get current line
-        // Return text from cursor node, or null if cursor is null
-        return null;
+        if (cursor == null) {
+            return null;
+        }
+        return cursor.getText();
     }
     
     /**
@@ -119,11 +171,12 @@ public class TextEditor {
      * @return A list of all text lines
      */
     public List<String> getAllLines() {
-        // TODO: Implement get all lines
-        // Traverse the doubly linked list from head to tail
-        // Collect all text values into a list
         List<String> lines = new ArrayList<>();
-        // TODO: Add traversal logic
+        TextLineNode current = head;
+        while (current != null) {
+            lines.add(current.getText());
+            current = current.getNext();
+        }
         return lines;
     }
     
@@ -132,13 +185,45 @@ public class TextEditor {
      * Creates a new history node and adds it to the circular history list.
      */
     private void saveState() {
-        // TODO: Implement state saving
-        // 1. Get all current lines
-        // 2. Calculate current cursor position (index)
-        // 3. Create EditorState with lines and cursor position
-        // 4. Create HistoryNode with the state
-        // 5. Add to circular history list
-        // 6. Update currentHistory pointer
+        List<String> lines = getAllLines();
+        int cursorIndex = getCursorIndex();
+        EditorState state = new EditorState(lines, cursorIndex);
+        HistoryNode newNode = new HistoryNode(state);
+        
+        if (historyHead == null) {
+            // First history node
+            historyHead = newNode;
+            historyHead.setNext(historyHead);
+            historyHead.setPrevious(historyHead);
+            currentHistory = historyHead;
+        } else {
+            // Add to circular list
+            // If we're not at the latest state, clear future history
+            if (currentHistory != null && currentHistory.getNext() != historyHead) {
+                // We're in the middle of history, so we need to create a new branch
+                HistoryNode next = currentHistory.getNext();
+                // Break the circular link temporarily
+                currentHistory.setNext(newNode);
+                newNode.setPrevious(currentHistory);
+                newNode.setNext(historyHead);
+                historyHead.setPrevious(newNode);
+            } else {
+                // Add after current history
+                HistoryNode oldNext = currentHistory != null ? currentHistory.getNext() : historyHead;
+                if (currentHistory != null) {
+                    currentHistory.setNext(newNode);
+                }
+                newNode.setPrevious(currentHistory != null ? currentHistory : historyHead);
+                newNode.setNext(oldNext);
+                if (oldNext != null) {
+                    oldNext.setPrevious(newNode);
+                }
+                if (currentHistory == null) {
+                    historyHead = newNode;
+                }
+            }
+            currentHistory = newNode;
+        }
     }
     
     /**
@@ -147,12 +232,16 @@ public class TextEditor {
      * @return true if undo was successful, false if no history available
      */
     public boolean undo() {
-        // TODO: Implement undo
-        // 1. Check if currentHistory has a previous state
-        // 2. Move currentHistory to previous node
-        // 3. Restore editor state from currentHistory
-        // 4. Return true if successful, false otherwise
-        return false;
+        if (currentHistory == null || currentHistory.getPrevious() == null) {
+            return false;
+        }
+        
+        // Move to previous state
+        currentHistory = currentHistory.getPrevious();
+        
+        // Restore state
+        restoreState(currentHistory.getState());
+        return true;
     }
     
     /**
@@ -161,12 +250,23 @@ public class TextEditor {
      * @return true if redo was successful, false if no future state available
      */
     public boolean redo() {
-        // TODO: Implement redo
-        // 1. Check if currentHistory has a next state
-        // 2. Move currentHistory to next node
-        // 3. Restore editor state from currentHistory
-        // 4. Return true if successful, false otherwise
-        return false;
+        if (currentHistory == null || currentHistory.getNext() == null) {
+            return false;
+        }
+        
+        // Check if we're at the latest state (circular check)
+        HistoryNode next = currentHistory.getNext();
+        if (next == historyHead && currentHistory != historyHead.getPrevious()) {
+            // We're at the end, can't redo
+            return false;
+        }
+        
+        // Move to next state
+        currentHistory = next;
+        
+        // Restore state
+        restoreState(currentHistory.getState());
+        return true;
     }
     
     /**
@@ -175,11 +275,48 @@ public class TextEditor {
      * @param state The editor state to restore
      */
     private void restoreState(EditorState state) {
-        // TODO: Implement state restoration
-        // 1. Clear current editor (head, tail, cursor, lineCount)
-        // 2. Rebuild doubly linked list from state.getLines()
-        // 3. Set cursor to appropriate position based on state.getCursorPosition()
-        // 4. Update lineCount
+        // Clear current editor
+        head = null;
+        tail = null;
+        cursor = null;
+        lineCount = 0;
+        
+        // Rebuild doubly linked list from state
+        List<String> lines = state.getLines();
+        if (lines.isEmpty()) {
+            return;
+        }
+        
+        TextLineNode previousNode = null;
+        for (int i = 0; i < lines.size(); i++) {
+            TextLineNode newNode = new TextLineNode(lines.get(i));
+            if (i == 0) {
+                head = newNode;
+            }
+            if (previousNode != null) {
+                previousNode.setNext(newNode);
+                newNode.setPrevious(previousNode);
+            }
+            previousNode = newNode;
+            if (i == lines.size() - 1) {
+                tail = newNode;
+            }
+        }
+        
+        lineCount = lines.size();
+        
+        // Set cursor to appropriate position
+        int cursorIndex = state.getCursorPosition();
+        if (cursorIndex >= 0 && cursorIndex < lines.size()) {
+            TextLineNode current = head;
+            for (int i = 0; i < cursorIndex; i++) {
+                current = current.getNext();
+            }
+            cursor = current;
+        } else if (!lines.isEmpty()) {
+            // Default to last line if index is invalid
+            cursor = tail;
+        }
     }
     
     /**
@@ -188,10 +325,17 @@ public class TextEditor {
      * @return The cursor position index, or -1 if editor is empty
      */
     private int getCursorIndex() {
-        // TODO: Implement cursor index calculation
-        // Traverse from head to cursor, counting nodes
-        // Return the index (0-based)
-        return -1;
+        if (cursor == null || head == null) {
+            return -1;
+        }
+        
+        int index = 0;
+        TextLineNode current = head;
+        while (current != null && current != cursor) {
+            index++;
+            current = current.getNext();
+        }
+        
+        return current == cursor ? index : -1;
     }
 }
-

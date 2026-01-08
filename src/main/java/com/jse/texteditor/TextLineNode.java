@@ -20,18 +20,27 @@ public class TextLineNode {
         this.previous = null;
     }
     
-    // TODO: Add getter and setter methods for text, next, and previous
+    public String getText() {
+        return text;
+    }
     
-    // TODO: Implement getText() method
+    public void setText(String text) {
+        this.text = text;
+    }
     
-    // TODO: Implement setText(String text) method
+    public TextLineNode getNext() {
+        return next;
+    }
     
-    // TODO: Implement getNext() method
+    public void setNext(TextLineNode next) {
+        this.next = next;
+    }
     
-    // TODO: Implement setNext(TextLineNode next) method
+    public TextLineNode getPrevious() {
+        return previous;
+    }
     
-    // TODO: Implement getPrevious() method
-    
-    // TODO: Implement setPrevious(TextLineNode previous) method
+    public void setPrevious(TextLineNode previous) {
+        this.previous = previous;
+    }
 }
-

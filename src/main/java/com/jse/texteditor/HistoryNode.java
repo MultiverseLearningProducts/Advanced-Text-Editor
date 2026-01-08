@@ -20,18 +20,27 @@ public class HistoryNode {
         this.previous = null;
     }
     
-    // TODO: Add getter and setter methods for state, next, and previous
+    public EditorState getState() {
+        return state;
+    }
     
-    // TODO: Implement getState() method
+    public void setState(EditorState state) {
+        this.state = state;
+    }
     
-    // TODO: Implement setState(EditorState state) method
+    public HistoryNode getNext() {
+        return next;
+    }
     
-    // TODO: Implement getNext() method
+    public void setNext(HistoryNode next) {
+        this.next = next;
+    }
     
-    // TODO: Implement setNext(HistoryNode next) method
+    public HistoryNode getPrevious() {
+        return previous;
+    }
     
-    // TODO: Implement getPrevious() method
-    
-    // TODO: Implement setPrevious(HistoryNode previous) method
+    public void setPrevious(HistoryNode previous) {
+        this.previous = previous;
+    }
 }
-
